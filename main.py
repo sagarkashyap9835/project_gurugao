@@ -5,6 +5,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder 
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import cross_val_score
 #1.  load the dataset
 housing = pd.read_csv("housing.csv")
 
@@ -56,6 +61,34 @@ full_pipeline=ColumnTransformer([
 housing_prepared=full_pipeline.fit_transform(housing)
 print(housing_prepared)     #is se numpy array milega
 print(housing_prepared.shape)    
+
+#9. Train the model
+       # LInear regression model
+lin_reg=LinearRegression()
+lin_reg.fit(housing_prepared,housing_labels)
+lin_preds=lin_reg.predict(housing_prepared)
+# lin_rmse=root_mean_squared_error(housing_labels,lin_preds)
+lin_rmses=-cross_val_score(lin_reg, housing_prepared,housing_labels,scoring="neg_root_mean_squared_error",cv=10)
+# print(f"the root mean squared error for linear regression is: {lin_rmse}")
+print(pd.Series(lin_rmses).describe())
+
+       # Decision tree model model
+dec_reg=DecisionTreeRegressor()
+dec_reg.fit(housing_prepared,housing_labels)
+dec_preds=dec_reg.predict(housing_prepared)
+# dec_rmse=root_mean_squared_error(housing_labels,dec_preds)
+tree_rmses=-cross_val_score(dec_reg, housing_prepared,housing_labels,scoring="neg_root_mean_squared_error",cv=10)
+# print(f"the root mean squared error for Decision tree   is: {dec_rmse}")
+print(pd.Series(tree_rmses).describe())
+
+       # Decision tree model model
+random_forest_reg=RandomForestRegressor()
+random_forest_reg.fit(housing_prepared,housing_labels)
+random_forest_preds=random_forest_reg.predict(housing_prepared)
+# random_forest_rmse=root_mean_squared_error(housing_labels,random_forest_preds)
+random_forest_rmses=-cross_val_score(random_forest_reg, housing_prepared,housing_labels,scoring="neg_root_mean_squared_error",cv=10)
+# print(f"the root mean squared error for random forest  is: {random_forest_rmse}")
+print(pd.Series(random_forest_rmses).describe())
 
 
 
